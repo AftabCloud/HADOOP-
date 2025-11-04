@@ -1,0 +1,392 @@
+HDFS:
+
+starting Storage components----------->start-dfs.sh
+it starts the following daemons
+-Name node
+-Data Node
+-Secondary Name Node
+
+Starting Processing Components--------->start-yarn.sh
+it starts the following daemons
+-Resource Manager
+-Node Manager
+
+Every hdfs command will start with 
+        hadoop fs -commandname 
+1) hadoop fs -ls / ------>displays all files and dirctories of HDFS
+
+2)hadoop fs -mkdir /dirname ----->for creating a new directory in HDFS
+
+we cannot create files in HDFS bcoz changes or modifications are not allowed ,
+so the file editors are not supported in HDFS ,so always we need to bring data
+from LFS-------->HDFS
+
+-------------------------------------------------------------------------------------------
+
+3)copyFromLocal : for copying data from LFS------->HDFS
+     (or)
+     put
+
+syntax:    hadoop fs -copyFromLocal LFSsourcepath HDFSdestinationpath
+                            or
+            hadoop fs -put LFSsourcepath HDFSdestinationpath
+
+put command performs the following
+1)copies a LFSfile into HDFS
+
+ex:1
+$ hadoop fs -put /home/lenovo/sample2.txt /
+
+$ hadoop fs -cat /sample2.txt
+Hadoop is simple
+Hadoop is Great
+Hadoop is easy
+Java is simple
+Java is easy
+Java is secure
+
+ex:2
+$ hadoop fs -put sample3.txt /
+
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -cat /sample3.txt
+Hadoop is simple
+Hadoop is Great
+Hadoop is easy
+Java is simple
+Java is easy
+Java is secure
+
+2)copies a LFSfile into hdfsdirectory
+$ hadoop fs -copyFromLocal sample3.txt /hdfsdir1
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -ls /hdfsdir1
+Found 1 items
+-rw-r--r--   1 lenovo supergroup         91 2018-12-04 10:55 /hdfsdir1/sample3.txt
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -cat /hdfsdir1/sample3.txt
+Hadoop is simple
+Hadoop is Great
+Hadoop is easy
+Java is simple
+Java is easy
+Java is secure
+
+
+3)copies multiple LFSfiles into hdfsdirectory
+$ hadoop fs -put *.java /hdfsdir1
+
+4)copies a LFSdirectory into hdfsdirectory
+$ hadoop fs -put lfslab1 /hdfsdir1
+
+5)copies a LFSfile into hdfsfile
+$ hadoop fs -put sample2.txt /sample22.txt
+
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -cat /sample22.txt
+Hadoop is simple
+Hadoop is Great
+Hadoop is easy
+Java is simple
+Java is easy
+Java is secure
+--------------------------------------------------------------------------------------------------
+4)copyToLocal : for copying data from HDFS------->LFS
+     (or)
+     get
+
+syntax:    hadoop fs -copyToLocal /HDFSsourcepath LFSdestinationpath
+                            or
+            hadoop fs -get /HDFSsourcepath LFSdestinationpath
+
+get command performs the following
+1)copies a HDFSfile into LFS directory
+$ hadoop fs -copyToLocal /hdfsdir1/sample3.txt lfsdir1
+
+2)copies multiple HDFSfiles into LFSdirectory
+$ hadoop fs -get /hdfsdir1/*.java  lfsdir1
+
+3)copies a HDFSfile into Lfsfile 
+$ hadoop fs -copyToLocal /hdfsdir1/sample3.txt lfsdir1/demo1.txt
+
+here demo1.txt is created automatically and data of sample3.txt copied into it.
+
+4)copies a HDFS directory into LFS or LFS directory 
+ $ hadoop fs -get /hdfsdir1 lfsdir1
+
+---------------------------------------------------------------------------------------------
+5)cp : copy command
+cp command is for copying data(files) from HDFS------>HDFS or from LFS------>LFS 
+but not for LFS------>HDFS or vice-versa
+CP cant copy from one Filesystem to another.
+
+syntax:
+       hadoop fs -cp /HDFSsourcepath /HDFSdestinationpath
+
+cp command performs the following:
+
+1)copies a hdfsfile into a hdfsfile
+
+$ hadoop fs -cp /cust3.txt /cust4.txt
+
+2)copies a hdfsfile into a hdfs directory
+$ hadoop fs -cp /hdfsdir1/sample3.txt /hdfsdir2
+
+3)copies multiple hdfsfiles into hdfs directory
+$ hadoop fs -cp /hdfsdir1/*.java /hdfsdir2
+
+4)copies a HDFS directory into another HDFS directory
+$ hadoop fs -cp /hdfsdir1 /hdfsdir2
+---------------------------------------------------------------------------------------------
+6) mv :move command
+mv command is for moving data(files) from HDFS------>HDFS or from LFS------>LFS 
+but not for LFS------>HDFS or vice-versa
+mv cant move data from one Filesystem to another.
+
+syntax:
+       hadoop fs -mv /HDFSsourcepath /HDFSdestinationpath
+
+mv command follows cut(ctrl+x) and paste(ctrl+v) i.e data wont be available in source , will
+be available only in destination
+
+mv command is indirectly used for renaming a file
+
+mv command performs the following:
+
+1)moves a hdfs file into a hdfsdirectory
+
+2)moves multiple hdfsfiles into hdfsdirectory
+
+3)moves a hdfs file into another hdfs file (renaming a file)
+$ hadoop fs -mv /hdfsdir1/sample3.txt /hdfsdir1/samp3.txt
+
+4)moves a hdfs directory into another hdfs directory
+$ hadoop fs -mv /hdfsdir2 /hdfsdir1
+
+------------------------------------------------------------------------------------------------
+rm : for removing a file
+
+hadoop fs -rm /dirname/filename
+
+$ hadoop fs -rm /hdfsdir1/emp.java
+
+-------------------------------------------------------------------------------------------------
+rmdir: for removing a empty directory
+
+$ hadoop fs -mkdir /hdfsdir2
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -rmdir /hdfsdir2
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -ls /hdfsdir2
+ls: `/hdfsdir2': No such file or directory
+
+-----------------------------------------------------------------------------------------------
+rm -r :removing a directory with content
+
+$ hadoop fs -rm -r /hdfsdir1
+
+-----------------------------------------------------------------------------------------------
+du :disk usage------->displays all files with their size
+
+$ hadoop fs -ls /hdfsdir1
+Found 2 items
+-rw-r--r--   1 lenovo supergroup         91 2018-12-08 14:16 /hdfsdir1/sample3.txt
+-rw-r--r--   1 lenovo supergroup        111 2018-12-08 14:17 /hdfsdir1/sample4.txt
+
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -du /hdfsdir1
+91   /hdfsdir1/sample3.txt
+111  /hdfsdir1/sample4.txt
+
+---------------------------------------------------------------------------------------------
+count: displays the no of directoriess,files and total size occupied by all he files in a directory
+$ hadoop fs -count /hdfsdir1
+           1            2                202 /hdfsdir1
+
+----------------------------------------------------------------------------------------------
+compressing data:
+
+gzip : for compressing a file
+
+$ cat sales1
+hyd 2015 apr 35
+pun 2015 may -25
+ban 2015 jun 40
+hyd 2016 apr 45
+pun 2016 may -33
+ban 2016 jun -43
+hyd 2017 apr 44
+pun 2017 may -51
+ban 2017 jun 49
+lenovo@lenovo-Lenovo-G450:~$ ll sales1
+-rw-rw-r-- 1 lenovo lenovo 148 Jun 22  2017 sales1
+lenovo@lenovo-Lenovo-G450:~$ gzip sales1
+lenovo@lenovo-Lenovo-G450:~$ cat sales1
+cat: sales1: No such file or directory
+lenovo@lenovo-Lenovo-G450:~$ cat sales1.gz
+MnKYsales1˨LQ0204UH,(R06�*(̓�s+t�L���Y@�
+                                               �3��3�cc�3�]c�s��s�SC�s��\�֔lenovo@lenovo-Lenovo-G450:~$ 
+
+
+now bringing the compressed file into hdfs
+
+$ hadoop fs -copyFromLocal sales1.gz /hdfsdir1
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -cat /hdfsdir1/sales1.gz
+MnKYsales1˨LQ0204UH,(R06�*(̓�s+t�L���Y@�
+                                               �3��3�cc�3�]c�s��s�SC�s��\�֔
+
+-------------------------------------------------------------------------------------------------
+gunzip : for uncompressing a file
+
+$ gunzip sales1.gz
+lenovo@lenovo-Lenovo-G450:~$ cat sales1
+hyd 2015 apr 35
+pun 2015 may -25
+ban 2015 jun 40
+hyd 2016 apr 45
+pun 2016 may -33
+ban 2016 jun -43
+hyd 2017 apr 44
+pun 2017 may -51
+ban 2017 jun 49
+
+But in HDFS , we cannot uncompress but we can read the compressed file in text format using
+ -text command
+
+$ hadoop fs -cat /hdfsdir1/sales1.gz
+MnKYsales1˨LQ0204UH,(R06�*(̓�s+t�L���Y@�
+                                               �3��3�cc�3�]c�s��s�SC�s��\�֔lenovo@lenovo-Lenovo-G450:~$ 
+lenovo@lenovo-Lenovo-G450:~$ hadoop fs -text /hdfsdir1/sales1.gz
+hyd 2015 apr 35
+pun 2015 may -25
+ban 2015 jun 40
+hyd 2016 apr 45
+pun 2016 may -33
+ban 2016 jun -43
+hyd 2017 apr 44
+pun 2017 may -51
+ban 2017 jun 49
+
+--------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
